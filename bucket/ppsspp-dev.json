@@ -1,13 +1,13 @@
 {
-    "version": "2.0-148",
+    "version": "2.0-186",
     "description": "Development builds of a PlayStation Portable emulator.",
     "homepage": "https://www.ppsspp.org",
     "license": "GPL-2.0-only",
     "persist": "memstick",
     "architecture": {
         "64bit": {
-            "url": "https://builds.ppsspp.org/builds/v2.0-148-gbc40967c3615/ppsspp_win_v2.0-148-gbc40967c3615.zip",
-            "hash": "d7e2b659fa50ba673e96e962e84a596a3dc049fe3a925c2a9ef63bb196600a38",
+            "url": "https://builds.ppsspp.org/builds/v2.0-186-g3df406eb02f1/ppsspp_win_v2.0-186-g3df406eb02f1.zip",
+            "hash": "1f846f6fa1548b52c463dd3a14e986e34e04886ba0156254957146b90d892d73",
             "bin": [
                 [
                     "PPSSPPWindows64.exe",
@@ -22,8 +22,8 @@
             ]
         },
         "32bit": {
-            "url": "https://builds.ppsspp.org/builds/v2.0-148-gbc40967c3615/ppsspp_win_v2.0-148-gbc40967c3615.zip",
-            "hash": "d7e2b659fa50ba673e96e962e84a596a3dc049fe3a925c2a9ef63bb196600a38",
+            "url": "https://builds.ppsspp.org/builds/v2.0-186-g3df406eb02f1/ppsspp_win_v2.0-186-g3df406eb02f1.zip",
+            "hash": "1f846f6fa1548b52c463dd3a14e986e34e04886ba0156254957146b90d892d73",
             "bin": [
                 [
                     "PPSSPPWindows.exe",
@@ -38,8 +38,8 @@
             ]
         },
         "arm64": {
-            "url": "https://builds.ppsspp.org/builds/v2.0-148-gbc40967c3615/PPSSPPWindowsARM64_v2.0-148-gbc40967c3615.zip",
-            "hash": "0f5d68f004aab0383d669641a776ae47be4d817572114594198be9da7f0266d9",
+            "url": "https://builds.ppsspp.org/builds/v2.0-186-g3df406eb02f1/PPSSPPWindowsARM64_v2.0-186-g3df406eb02f1.zip",
+            "hash": "77d6add67768ea7933f1798483505b945a7bd751d1e3456e0251c40a1d9474f6",
             "bin": [
                 [
                     "PPSSPPWindowsARM64.exe",
