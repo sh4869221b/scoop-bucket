@@ -1,8 +1,8 @@
 on:
   workflow_dispatch:
   schedule:
-    # run every 4 hours
-    - cron: '20 */4 * * *'
+    # Run hourly, at minute 20 (UTC)
+    - cron: '20 * * * *'
 name: Excavator
 permissions: {}
 jobs:
