@@ -1,0 +1,98 @@
+name: Niconeon 0.0.20 disposable Windows check
+on:
+  push:
+    branches: [verify/niconeon-0.0.20-20261214]
+    paths: [.github/workflows/niconeon-disposable.yml]
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ScoopInstaller/Scoop
+          ref: e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f
+          path: scoop_core
+          persist-credentials: false
+      - name: Install the pinned bucket revision, check its shim and close the window
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!$IsWindows -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_ARCH -ne 'X64') { throw 'Requires GitHub-hosted Windows x64' }
+          $root = (New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))).FullName
+          $env:SCOOP = Join-Path $root 'scoop'
+          $env:SCOOP_CACHE = Join-Path $root 'cache'
+          $env:SCOOP_GLOBAL = Join-Path $root 'global'
+          $env:XDG_CONFIG_HOME = Join-Path $root 'config'
+          $env:GIT_CONFIG_COUNT = '1'
+          $env:GIT_CONFIG_KEY_0 = 'core.autocrlf'
+          $env:GIT_CONFIG_VALUE_0 = 'false'
+          $null = New-Item -ItemType Directory "$env:SCOOP/shims", "$env:SCOOP/buckets", "$env:XDG_CONFIG_HOME/scoop", $env:SCOOP_CACHE -Force
+          $core = (New-Item -ItemType Directory "$env:SCOOP/apps/scoop/current" -Force).FullName
+          Copy-Item ./scoop_core/* $core -Recurse
+          '{"aria2-enabled":false,"use_external_7zip":false,"use_isolated_path":true}' | Set-Content "$env:XDG_CONFIG_HOME/scoop/config.json"
+          function Run-Scoop {
+              & pwsh -NoProfile -File "$core/bin/scoop.ps1" @args
+              if ($LASTEXITCODE) { throw "Scoop failed $LASTEXITCODE" }
+          }
+          Run-Scoop bucket add sh4869221b https://github.com/sh4869221b/scoop-bucket
+          $bucket = "$env:SCOOP/buckets/sh4869221b"
+          git -C $bucket checkout --detach 771e5c345f6fc55dcb92c02de7376abbb7d73ccf
+          if ($LASTEXITCODE -or (git -C $bucket rev-parse HEAD) -ne '771e5c345f6fc55dcb92c02de7376abbb7d73ccf') { throw 'Wrong bucket revision' }
+          $manifest = "$bucket/bucket/niconeon.json"
+          $digest = (Get-FileHash $manifest).Hash
+          if ($digest -ne '32391214a2562f8c9a622b57df2e44ef0ae8345cd2e1fa73d24512af68806397') { throw 'Wrong manifest digest' }
+          Write-Host "Bucket 771e5c345f6fc55dcb92c02de7376abbb7d73ccf manifest SHA256 $digest"
+          $m = Get-Content $manifest -Raw | ConvertFrom-Json
+          $x64 = $m.architecture.'64bit'
+          $expected = '2259fdb11f799c5a811fffdf15127bae6369c77c0d53c3e063f49de7fc750a68'
+          if ($x64.url -cne 'https://github.com/sh4869221b/niconeon/releases/download/v0.0.20/niconeon-0.0.20-windows-x86_64-binaries.zip' -or $x64.hash -ne $expected -or $m.version -ne '0.0.20') { throw 'Unexpected release' }
+          $update = $m.autoupdate
+          $checksumUrl = $update.hash.url.Replace('$version', $m.version)
+          if ($checksumUrl -cne 'https://github.com/sh4869221b/niconeon/releases/download/v0.0.20/niconeon-0.0.20-sha256sums.txt' -or $update.architecture.'64bit'.url.Replace('$version', $m.version) -cne $x64.url) { throw 'Wrong updater URL' }
+          & {
+              . "$core/lib/core.ps1"
+              . "$core/lib/download.ps1"
+              . "$core/lib/autoupdate.ps1"
+              $actual = find_hash_in_textfile $checksumUrl @{ '$basename' = (url_remote_filename $x64.url) } $update.hash.regex
+              if ($actual -ne $expected) { throw 'Incorrect Scoop checksum extraction' }
+              Write-Host "Scoop checksum extraction $actual"
+          }
+          if (@(Get-ChildItem $env:SCOOP_CACHE -Force).Count -ne 0) { throw 'Cache not empty' }
+          Write-Host 'Empty cache verified'
+          Run-Scoop install sh4869221b/niconeon --arch 64bit --no-update-scoop --independent
+          $zip = @(Get-ChildItem $env:SCOOP_CACHE -File -Filter '*.zip')
+          if ($zip.Count -ne 1 -or $zip[0].Length -ne 250636238 -or (Get-FileHash $zip[0].FullName).Hash -ne $expected) { throw 'Cache mismatch' }
+          Write-Host "Cache verified 250636238 bytes SHA256 $expected"
+          $installed = "$env:SCOOP/apps/niconeon/current"
+          $record = Get-Content "$installed/scoop-install.json" -Raw | ConvertFrom-Json
+          if ($record.architecture -ne '64bit' -or $record.bucket -ne 'sh4869221b') { throw 'Wrong installation record' }
+          $exe = Join-Path $installed 'niconeon.exe'
+          $bytes = [IO.File]::ReadAllBytes($exe)
+          $pe = [BitConverter]::ToInt32($bytes,60)
+          if ([BitConverter]::ToUInt32($bytes,$pe) -ne 0x4550 -or [BitConverter]::ToUInt16($bytes,$pe+4) -ne 0x8664 -or (Get-FileHash $exe).Hash -ne '3ba47ed7cebb68a8576c84976680bb964a83a3757542751b2e3037f0e66ada8b') { throw 'Wrong executable' }
+          $link = Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs/Scoop Apps/Niconeon.lnk'
+          if (!(Test-Path $link)) { throw 'Missing shortcut' }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath
+          if ((Get-FileHash $target).Hash -ne '3ba47ed7cebb68a8576c84976680bb964a83a3757542751b2e3037f0e66ada8b') { throw 'Incorrect shortcut target' }
+          Write-Host "PE machine 0x8664 and Start menu target verified $target"
+          $shim = Join-Path $env:SCOOP 'shims/niconeon.exe'
+          $profilePath = (New-Item -ItemType Directory "$root/profile").FullName
+          $launcher = Start-Process $shim -ArgumentList '--profile-dir', ('"' + $profilePath + '"') -PassThru
+          $window = $null
+          for ($i = 0; $i -lt 90; $i++) {
+              Start-Sleep -Milliseconds 500
+              $window = Get-Process niconeon -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -like "$env:SCOOP\apps\niconeon\*" } | Select-Object -First 1
+              if ($window) { break }
+          }
+          if (!$window) { throw 'Niconeon did not open a window' }
+          $null = $window.Handle
+          Start-Sleep -Seconds 3
+          $window.Refresh()
+          Write-Host "Shim $shim started PID $($window.Id), HWND $($window.MainWindowHandle), title $($window.MainWindowTitle), responding $($window.Responding)"
+          if (!$window.Responding -or !$window.CloseMainWindow() -or !$window.WaitForExit(30000) -or $window.ExitCode -ne 0) { throw 'Window did not close cleanly' }
+          Write-Host "Niconeon exited normally with code $($window.ExitCode)"
+          Run-Scoop uninstall niconeon
+          if ((Test-Path $exe) -or (Test-Path $shim) -or (Test-Path $link)) { throw 'Uninstall incomplete' }
