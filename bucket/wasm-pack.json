@@ -1,5 +1,5 @@
 {
-    "version": "0.15.1",
+    "version": "0.15.2",
     "description": "Builds and packages Rust-generated WebAssembly for JavaScript.",
     "homepage": "https://github.com/wasm-bindgen/wasm-pack",
     "license": "MIT|Apache-2.0",
@@ -19,14 +19,14 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/wasm-bindgen/wasm-pack/releases/download/v0.15.1/wasm-pack-v0.15.1-x86_64-pc-windows-msvc.tar.gz",
-            "hash": "80afe1f95aaa3f7442917c4457c8316bd1a383c1f27eb0e40601ff3ee3217583",
-            "extract_dir": "wasm-pack-v0.15.1-x86_64-pc-windows-msvc"
+            "url": "https://github.com/wasm-bindgen/wasm-pack/releases/download/v0.15.2/wasm-pack-v0.15.2-x86_64-pc-windows-msvc.tar.gz",
+            "hash": "654ec99ea00e815f9558d470ea1170e83f5e76c95cdc87ea7aef499e38099947",
+            "extract_dir": "wasm-pack-v0.15.2-x86_64-pc-windows-msvc"
         },
         "arm64": {
-            "url": "https://github.com/wasm-bindgen/wasm-pack/releases/download/v0.15.1/wasm-pack-v0.15.1-aarch64-pc-windows-msvc.tar.gz",
-            "hash": "ea0d7da57b84fe256885ae0ee9d29f510303c9abc0c8253aa2d7dfbad49dbec8",
-            "extract_dir": "wasm-pack-v0.15.1-aarch64-pc-windows-msvc"
+            "url": "https://github.com/wasm-bindgen/wasm-pack/releases/download/v0.15.2/wasm-pack-v0.15.2-aarch64-pc-windows-msvc.tar.gz",
+            "hash": "9a81c07c2c79cb319809447d823f3d6d4e29a2e535c90879bfd46045ce0775eb",
+            "extract_dir": "wasm-pack-v0.15.2-aarch64-pc-windows-msvc"
         }
     }
 }
