@@ -1,12 +1,12 @@
 {
-    "version": "0.1.21",
+    "version": "0.1.22",
     "description": "Windows video player that overlays synchronized public Niconico comments on local videos without signing in.",
     "homepage": "https://github.com/sh4869221b/niconeon",
     "license": "Unknown",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/sh4869221b/niconeon/releases/download/v0.1.21/NiconeonMyGo-0.1.21-win-x64.zip",
-            "hash": "f2d0fc9787a243145ea787a09671a9d51e67964dfe870f7d30805455424d8c3a"
+            "url": "https://github.com/sh4869221b/niconeon/releases/download/v0.1.22/NiconeonMyGo-0.1.22-win-x64.zip",
+            "hash": "fb19ea793dd15012aec83dd7c9511f8ac23dd0c911cbdea83e5ba9d71dc5a4c3"
         }
     },
     "bin": [
