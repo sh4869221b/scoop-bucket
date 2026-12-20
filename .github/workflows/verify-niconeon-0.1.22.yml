@@ -1,0 +1,126 @@
+name: Verify installation of Niconeon v0.1.22 with Scoop
+on:
+  push:
+    branches: ['verify/niconeon-0.1.22-55407c3a8f']
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: niconeon
+            version: '0.1.22'
+            file: NiconeonMyGo.exe
+            shim: niconeon.exe
+            shortcut: Niconeon
+            url: https://github.com/sh4869221b/niconeon/releases/download/v0.1.22/NiconeonMyGo-0.1.22-win-x64.zip
+            manifest: 'b6fb3016a90dcbfc950a7c9c11e9db747df535e4'
+            archive: 'fb19ea793dd15012aec83dd7c9511f8ac23dd0c911cbdea83e5ba9d71dc5a4c3'
+            binary: 'ac2e1b0bb9de9d470945b827cbbd2407b3d351dda2b9d8dac382cb97a286eeb5'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ScoopInstaller/Scoop
+          ref: e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f
+          path: scoop_core
+          persist-credentials: false
+      - name: Install only the verified manifest from master and launch the real Scoop shim
+        shell: pwsh
+        env:
+          TARGET: ${{ matrix.app }}
+          VERSION: ${{ matrix.version }}
+          APPFILE: ${{ matrix.file }}
+          SHIM: ${{ matrix.shim }}
+          SHORTCUT: ${{ matrix.shortcut }}
+          ASSET: ${{ matrix.url }}
+          MANIFEST_SHA: ${{ matrix.manifest }}
+          ZIP_SHA: ${{ matrix.archive }}
+          EXE_SHA: ${{ matrix.binary }}
+          REVISION: '55407c3a8f8ad6449fb4fe071e726c19bd93723c'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (!$IsWindows -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_ARCH -ne 'X64') { throw 'Requires GitHub-hosted Windows x64' }
+          $root = (New-Item -ItemType Directory (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))).FullName
+          $env:SCOOP = Join-Path $root 'scoop'
+          $env:SCOOP_CACHE = Join-Path $root 'cache'
+          $env:SCOOP_GLOBAL = Join-Path $root 'global'
+          $env:XDG_CONFIG_HOME = Join-Path $root 'config'
+          $env:GIT_CONFIG_COUNT = '1'
+          $env:GIT_CONFIG_KEY_0 = 'core.autocrlf'
+          $env:GIT_CONFIG_VALUE_0 = 'false'
+          $null = New-Item -ItemType Directory "$env:SCOOP/shims", "$env:SCOOP/buckets", "$env:XDG_CONFIG_HOME/scoop", $env:SCOOP_CACHE -Force
+          $core = (New-Item -ItemType Directory "$env:SCOOP/apps/scoop/current" -Force).FullName
+          Copy-Item ./scoop_core/* $core -Recurse
+          '{"aria2-enabled":false,"use_external_7zip":false,"use_isolated_path":true}' | Set-Content "$env:XDG_CONFIG_HOME/scoop/config.json"
+          function Run-Scoop {
+              & pwsh -NoProfile -File "$core/bin/scoop.ps1" @args
+              if ($LASTEXITCODE) { throw "Scoop failed $LASTEXITCODE" }
+          }
+          Run-Scoop bucket add sh4869221b https://github.com/sh4869221b/scoop-bucket
+          $bucket = "$env:SCOOP/buckets/sh4869221b"
+          if ((git -C $bucket rev-parse HEAD) -ne $env:REVISION) { throw 'Bucket master changed' }
+          $name = $env:TARGET
+          $manifest = "$bucket/bucket/$name.json"
+          if ((git -C $bucket hash-object --no-filters -- $manifest) -cne $env:MANIFEST_SHA) { throw 'Wrong manifest digest' }
+          $m = Get-Content $manifest -Raw | ConvertFrom-Json
+          $x64 = $m.architecture.'64bit'
+          if ($m.version -cne $env:VERSION -or $x64.hash -ne $env:ZIP_SHA -or $x64.url -cne $env:ASSET) { throw 'Unexpected package' }
+          if ($m.autoupdate.architecture.'64bit'.url.Replace('$version',$m.version) -cne $x64.url) { throw 'Incorrect updater URL' }
+          $sumUrl = $m.autoupdate.hash.url.Replace('$version',$m.version)
+          if ($sumUrl -cne (($env:ASSET -replace '[^/]+$','') + 'SHA256SUMS.txt')) { throw 'Incorrect checksum URL' }
+          $basename = $env:ASSET.Split('/')[-1]
+          $actual = (Invoke-WebRequest -Uri $sumUrl -UseBasicParsing).Content
+          if ($actual -is [byte[]]) { $actual = [Text.Encoding]::UTF8.GetString($actual) }
+          if (($actual -split '\r?\n') -cnotcontains "$env:ZIP_SHA  $basename") { throw 'Published checksum did not match' }
+          if (@(Get-ChildItem $env:SCOOP_CACHE -Force).Count -ne 0) { throw 'Cache not empty' }
+          Run-Scoop install "sh4869221b/$name" --arch 64bit --no-update-scoop --independent
+          $cached = @(Get-ChildItem $env:SCOOP_CACHE -Filter '*.zip' -File)
+          if ($cached.Count -ne 1 -or (Get-FileHash $cached[0].FullName).Hash -ne $env:ZIP_SHA) { throw 'Cache mismatch' }
+          $installed = "$env:SCOOP/apps/$name/current"
+          $exe = "$installed/$env:APPFILE"
+          $record = Get-Content "$installed/scoop-install.json" -Raw | ConvertFrom-Json
+          if ($record.architecture -ne '64bit' -or $record.bucket -ne 'sh4869221b') { throw 'Incorrect installed architecture or bucket' }
+          $bytes = [IO.File]::ReadAllBytes($exe)
+          $pe = [BitConverter]::ToInt32($bytes,60)
+          if ([BitConverter]::ToUInt32($bytes,$pe) -ne 0x4550 -or [BitConverter]::ToUInt16($bytes,$pe+4) -ne 0x8664 -or (Get-FileHash $exe).Hash -ne $env:EXE_SHA) { throw 'Unexpected installed EXE' }
+          $link = Join-Path ([Environment]::GetFolderPath('StartMenu')) "Programs/Scoop Apps/$env:SHORTCUT.lnk"
+          if (!(Test-Path $link)) { throw 'Missing shortcut' }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath
+          if ((Get-FileHash $target).Hash -ne $env:EXE_SHA) { throw 'Wrong shortcut target' }
+          $shim = Join-Path $env:SCOOP "shims/$env:SHIM"
+          Write-Host "Verified $name $env:VERSION $env:ZIP_SHA, PE x64, shortcut $target, shim $shim"
+          $saveRoaming, $saveLocal = $env:APPDATA, $env:LOCALAPPDATA
+          try {
+              $env:APPDATA = (New-Item -ItemType Directory "$root/profile").FullName
+              $env:LOCALAPPDATA = (New-Item -ItemType Directory "$root/local").FullName
+              $launcher = Start-Process $shim -ArgumentList '--demo' -PassThru
+              $expected = '*再生中*NiconeonMyGo'
+              $processName = [IO.Path]::GetFileNameWithoutExtension($env:APPFILE)
+              $window = $null
+              for ($i = 0; $i -lt 90; $i++) {
+                  Start-Sleep -Milliseconds 400
+                  $window = Get-Process -Name $processName -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Path -like "$env:SCOOP\apps\$name\*" -and $_.MainWindowTitle -like $expected } | Select-Object -First 1
+                  if ($window) { break }
+              }
+              if (!$window) { throw 'Shim did not open the expected application window' }
+              $null = $window.Handle
+              Start-Sleep -Seconds 2
+              $window.Refresh()
+              Write-Host "Shim opened $($window.MainWindowTitle), responding=$($window.Responding)"
+              if (!$window.Responding -or !$window.CloseMainWindow() -or !$window.WaitForExit(30000) -or $window.ExitCode -ne 0) { throw 'Could not close cleanly' }
+          } finally {
+              $env:APPDATA, $env:LOCALAPPDATA = $saveRoaming, $saveLocal
+          }
+          $window.Dispose()
+          if (!$launcher.WaitForExit(45000)) { throw 'Scoop launcher did not exit after the app closed' }
+          Write-Host "Scoop launcher exited with code $($launcher.ExitCode)"
+          $launcher.Dispose()
+          # Allow Windows to finish tearing down the GUI launcher and its handles before uninstall.
+          Start-Sleep -Seconds 4
+          Run-Scoop uninstall $name
+          if ((Test-Path $exe) -or (Test-Path $shim) -or (Test-Path $link)) { throw 'Uninstall incomplete' }
+          Write-Host "Clean exit and removal verified for $name"
