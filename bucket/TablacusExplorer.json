@@ -1,5 +1,5 @@
 {
-    "version": "26.10.13",
+    "version": "26.12.20",
     "description": "Tabbed Windows file manager with add-on support.",
     "homepage": "https://tablacus.github.io/explorer_en.html",
     "license": "MIT",
@@ -9,8 +9,8 @@
         "init",
         "layout"
     ],
-    "url": "https://github.com/tablacus/TablacusExplorer/releases/download/26.10.13/te261013.zip",
-    "hash": "0f1f2a08174b27e3997642d187d25225f537d65d3d42695294e370e67a0dcc42",
+    "url": "https://github.com/tablacus/TablacusExplorer/releases/download/26.12.20/te261220.zip",
+    "hash": "49da8ce77a4adbab11c08eebfc68353db3862268c07782c8badd27e92218784c",
     "checkver": {
         "github": "https://api.github.com/repos/tablacus/TablacusExplorer/releases/latest",
         "jsonpath": "$.assets[*].browser_download_url",
