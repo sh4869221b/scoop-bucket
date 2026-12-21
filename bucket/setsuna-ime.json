@@ -22,6 +22,7 @@
     },
     "uninstaller": {
         "script": [
+            "if ($cmd -ne 'uninstall') { return }",
             "$registration = 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\setsuna-ime'",
             "if (Test-Path -LiteralPath $registration) {",
             "    $systemDir = Join-Path $env:ProgramFiles 'setsuna-ime'",
@@ -37,7 +38,8 @@
     },
     "notes": [
         "Windows 10/11 x64 only. The upstream installer registers the IME in Program Files and may prompt for administrator approval and download the pinned model and dictionaries.",
-        "Use Win+Space to switch to Setsuna Japanese IME. Scoop uninstall keeps the upstream user configuration."
+        "Use Win+Space to switch to Setsuna Japanese IME. Scoop uninstall keeps the upstream user configuration.",
+        "Updates use the upstream in-place installer without unregistering the existing input method first."
     ],
     "checkver": {
         "github": "https://github.com/esehehelp/setsuna-ime"
