@@ -71,12 +71,21 @@ Tests never run `checkver -Update` or rewrite manifests.
 
 ### Package maintenance
 
-- VirtualBox installs to Oracle's protected Program Files location. Oracle provides
-  the Start menu entry and Scoop provides the native `VBoxManage.exe` shim. Before a
-  Scoop update or uninstall, close VirtualBox, back up or shut down your VMs as
-  appropriate, and remove the Oracle VirtualBox installation that Scoop recorded through
-  Windows Installed apps. Do this first for older bucket installs too.
-  Oracle classifies Windows 11 ARM64 host support as experimental.
+The following packages are maintained upstream rather than duplicated here:
+
+| Former package | Use instead |
+| --- | --- |
+| `TablacusExplorer` | [`extras/tablacus-explorer`](https://github.com/ScoopInstaller/Extras/blob/master/bucket/tablacus-explorer.json) |
+| `compactgui` | [`extras/compactgui`](https://github.com/ScoopInstaller/Extras/blob/master/bucket/compactgui.json) |
+| `min` | [`extras/min`](https://github.com/ScoopInstaller/Extras/blob/master/bucket/min.json) |
+| `ppsspp-dev` | [`games/ppsspp-dev`](https://github.com/ScoopInstaller/Games/blob/master/bucket/ppsspp-dev.json) |
+| `yt-dlp` | [`main/yt-dlp`](https://github.com/ScoopInstaller/Main/blob/master/bucket/yt-dlp.json) |
+
+Existing installations are not changed by this removal. Before migrating
+Tablacus Explorer, back up its settings and add-ons: the upstream manifest
+only persists `config`, while this bucket previously also persisted `addons`,
+`init`, and `layout`. VirtualBox is no longer distributed by this bucket;
+any existing system installation and virtual machines remain in place.
 
 #### Moving data from an older Niconicome install
 
