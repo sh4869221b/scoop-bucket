@@ -9,6 +9,11 @@
             "hash": "ca88584e541c945a8c435c9740c135b09cf22024cf58791db31fccf6b3c7d832"
         }
     },
+    "pre_install": [
+        "# The player rejects junctions in media paths. Keep the bundled demo reachable from both entry points.",
+        "$manifest.bin[0][0] = Join-Path $dir 'BloodNiconeon.exe'",
+        "$manifest.shortcuts[0][0] = $manifest.bin[0][0]"
+    ],
     "bin": [
         [
             "BloodNiconeon.exe",
