@@ -1,12 +1,12 @@
 {
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Local video player with synchronized comments and pitch-preserving speed control.",
     "homepage": "https://github.com/sh4869221b/bloodcue-local",
     "license": "Unknown",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/sh4869221b/bloodcue-local/releases/download/v0.2.0/BloodCue-Local-win-x64.zip",
-            "hash": "77630769eb009b20b82d0d193f9d3c6b443597c84573ce6a5c1be87d125bc4c7"
+            "url": "https://github.com/sh4869221b/bloodcue-local/releases/download/v0.2.1/BloodCue-Local-win-x64.zip",
+            "hash": "c63af36237e8ef76c4cbbcfdab8a7c27fa5e3301a1d67059d5d75eeca6688e4a"
         }
     },
     "pre_install": [
