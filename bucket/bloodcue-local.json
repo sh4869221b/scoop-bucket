@@ -1,0 +1,42 @@
+{
+    "version": "0.2.0",
+    "description": "Local video player with synchronized comments and pitch-preserving speed control.",
+    "homepage": "https://github.com/sh4869221b/bloodcue-local",
+    "license": "Unknown",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/sh4869221b/bloodcue-local/releases/download/v0.2.0/BloodCue-Local-win-x64.zip",
+            "hash": "77630769eb009b20b82d0d193f9d3c6b443597c84573ce6a5c1be87d125bc4c7"
+        }
+    },
+    "pre_install": [
+        "# Resolve the real version directory instead of the current junction.",
+        "$manifest.bin[0][0] = Join-Path $dir 'BloodCueLocal.exe'",
+        "$manifest.shortcuts[0][0] = $manifest.bin[0][0]"
+    ],
+    "bin": [
+        [
+            "BloodCueLocal.exe",
+            "bloodcue-local"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "BloodCueLocal.exe",
+            "BloodCue Local"
+        ]
+    ],
+    "notes": "Unsigned. Requires Windows 10/11 x64, AVX2, Media Foundation, Direct3D 11 and audio output. WebView2 Evergreen is only required for interactive login. Close Niconeon Blood before using Local. Local reuses %LOCALAPPDATA%\\NiconeonBlood. The old program can be removed separately after migration.",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/sh4869221b/bloodcue-local/releases/download/v$version/BloodCue-Local-win-x64.zip"
+            }
+        },
+        "hash": {
+            "url": "https://github.com/sh4869221b/bloodcue-local/releases/download/v$version/SHA256SUMS.txt",
+            "regex": "(?m)^$sha256[ \\t]+\\*?$basename\\r?$"
+        }
+    }
+}
