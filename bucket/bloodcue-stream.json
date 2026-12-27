@@ -1,12 +1,12 @@
 {
-    "version": "0.1.3",
+    "version": "0.1.4",
     "description": "Native Niconico streaming player with synchronized comments and pitch-preserving speed control.",
     "homepage": "https://github.com/sh4869221b/bloodcue-stream",
     "license": "Unknown",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/sh4869221b/bloodcue-stream/releases/download/v0.1.3/BloodCue-Stream-win-x64.zip",
-            "hash": "6afd7e27203f00196ea0bff5c9f515b6db7f61493388042cc239cfa658985e27"
+            "url": "https://github.com/sh4869221b/bloodcue-stream/releases/download/v0.1.4/BloodCue-Stream-win-x64.zip",
+            "hash": "ce28c37b0cf5790c772fc49dd4248c00b18a37f38a504b4bdb9133cc8d397061"
         }
     },
     "pre_install": [
